@@ -16,7 +16,7 @@ Produkční verzi lze přidat na plochu, pokud to prohlížeč podporuje. Po prv
 
 ## Jak aplikaci spustit
 
-Doporučená verze je **Node.js 24** s npm. V terminálu v kořeni projektu použij následující příkazy.
+Doporučená verze je **Node.js 26** (aktuální LTS) s npm, funguje i Node.js 24. V terminálu v kořeni projektu použij následující příkazy.
 
 ```bash
 npm ci
