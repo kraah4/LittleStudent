@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@import "@fontsource-variable/nunito";
+
+/*
+ * Školní psací písmo (Playwrite CZ, licence OFL). Vlastní @font-face místo importu balíčku:
+ * soubor obsahuje i č, ř, š, ž…, ale balíček je pro „latin“ omezí rozsahem unicode-range
+ * a prohlížeč by je pak vzal z jiného fontu.
+ */
+@font-face {
+  font-family: "Playwrite CZ";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("@fontsource/playwrite-cz/files/playwrite-cz-latin-400-normal.woff2") format("woff2");
+}
+
+/* Telefon na šířku má málo výšky: příklad a klávesnici pak dáme vedle sebe. */
+@custom-variant landscape-short (@media (orientation: landscape) and (max-height: 540px));
+
+@theme {
+  --font-sans: "Nunito Variable", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-script: "Playwrite CZ", cursive;
+  --color-cream: #fff8ec;
+  --color-ink: #2d2a4a;
+  --color-violet-brand: #7c5cff;
+  --color-sky-brand: #5b8cff;
+  --color-coral: #ff7a59;
+  --color-sun: #ffd84d;
+  --color-mint: #5fe3a1;
+  --color-bubblegum: #ff6fb5;
+  --animate-wiggle: wiggle 2.4s ease-in-out infinite;
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+    /* Jemné barevné skvrny v pozadí – barevné, ale nerušící. */
+    background-image:
+      radial-gradient(circle at 8% 12%, rgb(124 92 255 / 0.12) 0, transparent 28%),
+      radial-gradient(circle at 92% 18%, rgb(255 216 77 / 0.22) 0, transparent 26%),
+      radial-gradient(circle at 85% 92%, rgb(95 227 161 / 0.16) 0, transparent 30%),
+      radial-gradient(circle at 10% 88%, rgb(255 111 181 / 0.12) 0, transparent 26%);
+    background-attachment: fixed;
+    overscroll-behavior: none;
+  }
+
+  button {
+    cursor: pointer;
+    /* Bez zpoždění dvojitého klepnutí a bez přiblížení při rychlém ťukání na klávesnici. */
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 4px solid var(--color-sky-brand);
+    outline-offset: 3px;
+  }
+}
+
+@layer utilities {
+  .safe-area-padding {
+    padding-top: max(env(safe-area-inset-top), 0.75rem);
+    padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+    padding-left: max(env(safe-area-inset-left), 1rem);
+    padding-right: max(env(safe-area-inset-right), 1rem);
+  }
+
+  .card-shadow {
+    box-shadow: 0 6px 0 rgb(45 42 74 / 0.08), 0 12px 28px rgb(45 42 74 / 0.08);
+  }
+
+  .key-shadow {
+    box-shadow: 0 5px 0 rgb(45 42 74 / 0.14);
+  }
+
+  .key-shadow:active:not(:disabled) {
+    box-shadow: 0 1px 0 rgb(45 42 74 / 0.14);
+    transform: translateY(4px);
+  }
+}
