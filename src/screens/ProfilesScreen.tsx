@@ -14,21 +14,51 @@ interface ProfilesScreenProps {
   readonly onSelectProfile: (profileId: string) => void
   readonly onCreateProfile: (name: string, avatar: string) => void
   readonly onDeleteProfile: (profileId: string) => void
+  readonly onRenameProfile: (profileId: string, name: string, avatar: string) => void
   readonly onToggleLanguage: () => void
 }
 
-export function ProfilesScreen({ profiles, onSelectProfile, onCreateProfile, onDeleteProfile, onToggleLanguage }: ProfilesScreenProps) {
+export function ProfilesScreen({
+  profiles,
+  onSelectProfile,
+  onCreateProfile,
+  onDeleteProfile,
+  onRenameProfile,
+  onToggleLanguage,
+}: ProfilesScreenProps) {
   const [isCreating, setIsCreating] = useState(profiles.length === 0)
   const [isEditing, setIsEditing] = useState(false)
+  const [editedProfile, setEditedProfile] = useState<ChildProfile | undefined>()
   const { language, messages } = useI18n()
+
+  if (editedProfile) {
+    return (
+      <ProfileForm
+        key={editedProfile.id}
+        initialName={editedProfile.name}
+        initialAvatar={editedProfile.avatar}
+        title={messages.profiles.editTitle}
+        submitLabel={messages.profiles.save}
+        canCancel
+        onCancel={() => setEditedProfile(undefined)}
+        onSubmit={(name, avatar) => {
+          onRenameProfile(editedProfile.id, name, avatar)
+          setEditedProfile(undefined)
+        }}
+      />
+    )
+  }
 
   if (isCreating) {
     return (
-      <CreateProfileForm
-        usedAvatars={profiles.map((profile) => profile.avatar)}
+      <ProfileForm
+        initialName=""
+        initialAvatar={PROFILE_AVATARS.find((candidate) => !profiles.some((profile) => profile.avatar === candidate)) ?? '🦊'}
+        title={messages.profiles.greeting}
+        submitLabel={messages.profiles.create}
         canCancel={profiles.length > 0}
         onCancel={() => setIsCreating(false)}
-        onCreate={(name, avatar) => {
+        onSubmit={(name, avatar) => {
           onCreateProfile(name, avatar)
           setIsCreating(false)
         }}
@@ -71,10 +101,18 @@ export function ProfilesScreen({ profiles, onSelectProfile, onCreateProfile, onD
             >
               <button
                 type="button"
-                onClick={() => (isEditing ? undefined : onSelectProfile(profile.id))}
-                className="card-shadow flex w-full flex-col items-center gap-2 rounded-3xl bg-white px-3 py-5 transition-transform active:scale-95"
-                aria-label={messages.profiles.playsAs(profile.name)}
+                // V úpravách klepnutí profil otevře k přejmenování – stejné gesto, jaké dítě zná, jen s jiným cílem.
+                onClick={() => (isEditing ? setEditedProfile(profile) : onSelectProfile(profile.id))}
+                className={`card-shadow flex w-full flex-col items-center gap-2 rounded-3xl bg-white px-3 py-5 transition-transform active:scale-95 ${
+                  isEditing ? 'ring-4 ring-violet-brand/30' : ''
+                }`}
+                aria-label={isEditing ? messages.profiles.editProfile(profile.name) : messages.profiles.playsAs(profile.name)}
               >
+                {isEditing && (
+                  <span className="absolute top-2 left-2 text-xl" aria-hidden="true">
+                    ✏️
+                  </span>
+                )}
                 <span className="text-6xl" aria-hidden="true">{profile.avatar}</span>
                 <span className="w-full truncate text-center text-xl font-bold">{profile.name}</span>
               </button>
@@ -106,6 +144,8 @@ export function ProfilesScreen({ profiles, onSelectProfile, onCreateProfile, onD
           )}
         </ul>
 
+        {isEditing && <p className="-mt-4 text-center text-base font-bold text-ink/50">{messages.profiles.editHint}</p>}
+
         {profiles.length > 0 && (
           <button
             type="button"
@@ -120,22 +160,26 @@ export function ProfilesScreen({ profiles, onSelectProfile, onCreateProfile, onD
   )
 }
 
-interface CreateProfileFormProps {
-  readonly usedAvatars: readonly string[]
+interface ProfileFormProps {
+  readonly initialName: string
+  readonly initialAvatar: string
+  readonly title: string
+  readonly submitLabel: string
   readonly canCancel: boolean
   readonly onCancel: () => void
-  readonly onCreate: (name: string, avatar: string) => void
+  readonly onSubmit: (name: string, avatar: string) => void
 }
 
-function CreateProfileForm({ usedAvatars, canCancel, onCancel, onCreate }: CreateProfileFormProps) {
-  const [name, setName] = useState('')
-  const [avatar, setAvatar] = useState(() => PROFILE_AVATARS.find((candidate) => !usedAvatars.includes(candidate)) ?? '🦊')
+/** Stejný formulář pro nový profil i pro úpravu existujícího. */
+function ProfileForm({ initialName, initialAvatar, title, submitLabel, canCancel, onCancel, onSubmit }: ProfileFormProps) {
+  const [name, setName] = useState(initialName)
+  const [avatar, setAvatar] = useState(initialAvatar)
   const normalizedName = normalizeProfileName(name)
   const { messages } = useI18n()
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    if (normalizedName) onCreate(normalizedName, avatar)
+    if (normalizedName) onSubmit(normalizedName, avatar)
   }
 
   return (
@@ -151,7 +195,7 @@ function CreateProfileForm({ usedAvatars, canCancel, onCancel, onCreate }: Creat
         >
           {avatar}
         </motion.span>
-        <h1 className="text-center text-3xl font-extrabold">{messages.profiles.greeting}</h1>
+        <h1 className="text-center text-3xl font-extrabold">{title}</h1>
 
         <label className="w-full max-w-sm">
           <span className="sr-only">{messages.profiles.namePlaceholder}</span>
@@ -193,7 +237,7 @@ function CreateProfileForm({ usedAvatars, canCancel, onCancel, onCreate }: Creat
             disabled={!normalizedName}
             className="key-shadow rounded-2xl bg-violet-brand px-6 py-4 text-2xl font-extrabold text-white disabled:opacity-40"
           >
-            {messages.profiles.create}
+            {submitLabel}
           </button>
           {canCancel && (
             <button type="button" onClick={onCancel} className="py-2 text-lg font-bold text-ink/50">

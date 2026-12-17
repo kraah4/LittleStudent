@@ -7,6 +7,7 @@ import {
   exerciseReducer,
   getCurrentProblem,
   getRemainingAttempts,
+  isAnswerComplete,
   summarizeExercise,
 } from './exerciseSession'
 
@@ -239,5 +240,26 @@ describe('summarizeExercise', () => {
     expect(summary.bestFirstTryStreak).toBe(3)
     expect(summary.stars).toBe(3)
     expect(summary.mistakenProblems).toEqual([])
+  })
+})
+
+describe('isAnswerComplete', () => {
+  const TWO_DIGIT: readonly ArithmeticProblem[] = [{ left: 6, operation: '+', right: 6, answer: 12 }]
+
+  it('jednociferný výsledek je hotový po jedné číslici', () => {
+    const state = createExerciseState(PROBLEMS)
+    expect(isAnswerComplete(state)).toBe(false)
+    expect(isAnswerComplete(run(state, type(5)))).toBe(true)
+  })
+
+  it('u dvojciferného výsledku čeká na druhou číslici, i když je první správně', () => {
+    const state = createExerciseState(TWO_DIGIT)
+    expect(isAnswerComplete(run(state, type(1)))).toBe(false)
+    expect(isAnswerComplete(run(state, type(1), type(2)))).toBe(true)
+  })
+
+  it('po kontrole už není co odeslat', () => {
+    const state = run(createExerciseState(PROBLEMS), type(2), submit)
+    expect(isAnswerComplete(state)).toBe(false)
   })
 })

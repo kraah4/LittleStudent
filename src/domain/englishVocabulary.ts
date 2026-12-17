@@ -83,10 +83,10 @@ export const ENGLISH_TOPICS: readonly VocabularyTopic[] = [
     emoji: '🦇',
     schoolWeeks: [{ from: '2026-10-19', to: '2026-10-23' }],
     words: [
-      word('wings', 'wings', 'křídla', emoji('🦇')),
-      word('fangs', 'fangs', 'tesáky', emoji('🧛')),
-      word('claws', 'claws', 'drápy', emoji('🦀')),
-      word('fins', 'fins', 'ploutve', emoji('🦈')),
+      word('wings', 'wings', 'křídla', { kind: 'illustration', illustrationId: 'bat-wings' }),
+      word('fangs', 'fangs', 'tesáky', { kind: 'illustration', illustrationId: 'dog-fangs' }),
+      word('claws', 'claws', 'drápy', { kind: 'illustration', illustrationId: 'cat-claws' }),
+      word('fins', 'fins', 'ploutve', { kind: 'illustration', illustrationId: 'fish-fins' }),
     ],
   },
   {

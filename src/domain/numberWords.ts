@@ -1,5 +1,6 @@
 import type { AppLanguage, ArithmeticProblem } from './types'
 import { describeNumberInCzech, describeProblemInCzech } from './czechNumbers'
+import { countingObjectName, requireCountingObject } from './pictureCounting'
 
 const ENGLISH_NUMBER_WORDS: readonly string[] = [
   'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
@@ -19,6 +20,27 @@ export function describeProblem(problem: ArithmeticProblem, language: AppLanguag
 }
 
 export function describeProblemQuestion(problem: ArithmeticProblem, language: AppLanguage): string {
+  const picture = problem.presentation
+  if (picture && picture.kind !== 'house') {
+    switch (picture.kind) {
+      case 'count': {
+        const name = countingObjectName(requireCountingObject(picture.objectId), 5, language)
+        return language === 'cs' ? `Kolik je tu ${name}?` : `How many ${name} are there?`
+      }
+      case 'groups':
+        return language === 'cs' ? 'Kolik je to dohromady?' : 'How many altogether?'
+      case 'hidden': {
+        const name = countingObjectName(requireCountingObject(picture.objectId), problem.left, language)
+        const total = describeNumber(problem.left, language)
+        if (language === 'en') return `There are ${total} ${name} altogether. How many are under the cup?`
+        // „Celkem jsou tu tři jahody“, ale „Celkem je tu šest jahod“.
+        const verb = problem.left <= 4 ? 'jsou' : 'je'
+        return `Celkem ${verb} tu ${total} ${name}. Kolik jich je pod hrnkem?`
+      }
+      case 'tally':
+        return language === 'cs' ? 'Kolik je tu čárek?' : 'How many lines are there?'
+    }
+  }
   if (problem.presentation?.kind === 'house') {
     // Domeček: left = celek, right = známá část (viz NumberHousePresentation).
     const total = describeNumber(problem.left, language)

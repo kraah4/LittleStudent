@@ -3,6 +3,7 @@ import { LETTER_FORM_NAMES } from './letters'
 import { describeNumber } from './numberWords'
 import { requirePedestrianQuestion } from './pedestrian'
 import { PLANT_PART_NAMES, requireFood } from './plants'
+import { parseTrainOption } from './trains'
 import { TREE_GROUP_NAMES, TREE_PART_NAMES, requireTreeSpecies } from './trees'
 import type { ComparisonSide, QuizQuestion } from './quiz'
 import type { AppLanguage, ComparisonSign, TreePart } from './types'
@@ -66,6 +67,10 @@ export function describeQuizQuestion(question: QuizQuestion, language: AppLangua
         : language === 'cs' ? 'Čí je to stín?' : 'Whose shadow is this?'
     case 'circle-quarter':
       return language === 'cs' ? 'Která část kruhu chybí?' : 'Which part of the circle is missing?'
+    case 'train': {
+      const length = describeNumber(question.train.targetLength, language)
+      return language === 'cs' ? `Které dva vagonky dají dohromady ${length}?` : `Which two wagons make ${length} together?`
+    }
     case 'tree-part': {
       const isSingular = SINGULAR_TREE_PARTS.includes(question.correctOptionId)
       const name = TREE_PART_NAMES[question.correctOptionId][language]
@@ -118,6 +123,15 @@ export function describeRevealedQuizAnswer(question: QuizQuestion, language: App
           ? `${requireFood(question.foodId).name[language]}: ${language === 'cs' ? 'jíme' : 'we eat the'} ${partName}`
           : `${language === 'cs' ? 'Tohle je' : 'This is the'} ${partName}`
       return { text: `${prefix} 🍀`, spoken: `${prefix}. ${comfort}` }
+    }
+    case 'train': {
+      const [first, second] = parseTrainOption(question.correctOptionId)
+      const length = question.train.targetLength
+      const spoken =
+        language === 'cs'
+          ? `${describeNumber(first, 'cs')} a ${describeNumber(second, 'cs')} je ${describeNumber(length, 'cs')}.`
+          : `${describeNumber(first, 'en')} and ${describeNumber(second, 'en')} make ${describeNumber(length, 'en')}.`
+      return { text: `${first} + ${second} = ${length} 🍀`, spoken: `${spoken} ${comfort}` }
     }
     case 'letter-forms':
     case 'latin-grid':

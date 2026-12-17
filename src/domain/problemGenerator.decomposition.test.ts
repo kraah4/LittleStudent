@@ -62,7 +62,7 @@ describe('listDecompositionProblems', () => {
   })
 
   it('obsahuje obě strany známého čísla', () => {
-    const sides = new Set(listDecompositionProblems(rules).map((problem) => problem.presentation?.knownSide))
+    const sides = new Set(listDecompositionProblems(rules).map((problem) => (problem.presentation?.kind === 'house' ? problem.presentation.knownSide : undefined)))
     expect(sides).toEqual(new Set(['left', 'right']))
   })
 
@@ -72,7 +72,7 @@ describe('listDecompositionProblems', () => {
     expect(new Set(problems.map((problem) => problem.left))).toEqual(new Set([11, 12, 13, 14, 15, 16, 17, 18, 19]))
     for (const problem of problems) {
       expect(problem.answer).toBe(problem.left - problem.right)
-      if (problem.presentation?.knownSide === 'left') {
+      if (problem.presentation?.kind === 'house' && problem.presentation.knownSide === 'left') {
         expect(problem.right).toBe(10)
         expect(problem.answer).toBe(problem.left - 10)
       } else {

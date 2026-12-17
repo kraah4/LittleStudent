@@ -1,6 +1,6 @@
 {
   "name": "little-student",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Malý školák – vzdělávací PWA pro děti",
   "scripts": {
     "dev": "vite",

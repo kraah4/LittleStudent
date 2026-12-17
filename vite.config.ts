@@ -21,7 +21,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // Novou verzi nasazuje aplikace sama, až když dítě není uprostřed cvičení (src/services/appUpdate.ts).
+      registerType: 'prompt',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'logo.svg'],
       manifest: {
         name: 'Malý školák',

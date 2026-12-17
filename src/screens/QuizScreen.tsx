@@ -14,6 +14,7 @@ import {
   SequenceView,
 } from '../components/LogicViews'
 import { SafetyPicture } from '../components/SafetyPicture'
+import { TrainTrack, TrainWagons } from '../components/TrainView'
 import { TreePhoto } from '../components/TreePhoto'
 import { TreePicture } from '../components/TreePicture'
 import { Mascot } from '../components/Mascot'
@@ -28,6 +29,7 @@ import { logicPictureId, logicSymbolId, quarterPieceId } from '../domain/logic'
 import { PLANT_PART_NAMES, requireFood } from '../domain/plants'
 import { toChoiceRounds, type QuizQuestion } from '../domain/quiz'
 import { describeQuizQuestion, describeRevealedQuizAnswer } from '../domain/quizFeedback'
+import { parseTrainOption } from '../domain/trains'
 import { TREE_GROUP_EMOJI, TREE_GROUP_NAMES, TREE_PART_NAMES, requireTreeSpecies, type TreeGroup } from '../domain/trees'
 import type { ComparisonSign, PlantPart, SafetyPictureId, TreePart } from '../domain/types'
 import { useI18n } from '../i18n/I18nContext'
@@ -118,7 +120,12 @@ export function QuizScreen({ questions, maxAttempts, feedback, voiceEnabled, onE
       ? language === 'cs'
         ? 'Co patří místo otazníku?'
         : 'What goes in place of the question mark?'
-      : describeQuizQuestion(question, language)
+      : question.kind === 'train'
+        ? // Nahlas zní délka slovem, na obrazovce číslicí – tu dítě hledá i na kolejích.
+          language === 'cs'
+          ? `Které dva vagonky dají dohromady ${question.train.targetLength}?`
+          : `Which two wagons make ${question.train.targetLength} together?`
+        : describeQuizQuestion(question, language)
   const promptHeading = (
     <p className="text-center text-[clamp(1.2rem,5.5vw,1.75rem)] leading-tight font-extrabold text-ink/80">{promptHeadingText}</p>
   )
@@ -203,6 +210,20 @@ export function QuizScreen({ questions, maxAttempts, feedback, voiceEnabled, onE
                 isShadow={question.shadow.shownAs === 'shadow'}
                 className="text-[min(6rem,15dvh)]"
               />
+            </span>
+          </>
+        )
+      case 'train':
+        return (
+          <>
+            {promptHeading}
+            {/* Stejné rozložení jako karty s vláčky (okraj, pole pro číslo vpravo): koleje a vagonky
+                pak mají přesně stejné měřítko a dítě může délky porovnat i okem. */}
+            <span className="card-shadow flex w-full max-w-md items-center gap-2 rounded-3xl bg-white p-2">
+              <TrainTrack length={question.train.targetLength} className="min-w-0 flex-1" />
+              <span className="w-[3.5rem] shrink-0 text-center text-[clamp(1.75rem,8vw,2.5rem)] leading-none font-extrabold text-violet-brand">
+                {question.train.targetLength}
+              </span>
             </span>
           </>
         )
@@ -295,6 +316,18 @@ export function QuizScreen({ questions, maxAttempts, feedback, voiceEnabled, onE
             className="text-[clamp(1.75rem,min(10vw,9dvh),3.5rem)]"
           />
         )
+      case 'train': {
+        const wagons = parseTrainOption(optionId)
+        return (
+          <span className="flex w-full items-center gap-2">
+            <TrainWagons wagons={wagons} className="min-w-0 flex-1" />
+            {/* Součet neukazujeme předem – dítě má délku spočítat. Po odpovědi vysvětlí součet. */}
+            <span className={`w-[3.5rem] shrink-0 text-center text-[clamp(1.1rem,5vw,1.5rem)] leading-none font-extrabold text-ink/70 ${showsAnswer ? '' : 'invisible'}`}>
+              {wagons[0]}+{wagons[1]}
+            </span>
+          </span>
+        )
+      }
       case 'circle-quarter': {
         const piece = question.circle.options.find((option) => quarterPieceId(option) === optionId)
         return piece && <QuarterPieceView piece={piece} className="size-[60%]" />
@@ -359,6 +392,7 @@ export function QuizScreen({ questions, maxAttempts, feedback, voiceEnabled, onE
       case 'shadow':
       case 'circle-quarter':
       case 'pedestrian':
+      case 'train':
         return messages.activities.card(optionIndex + 1)
     }
   }
@@ -367,6 +401,9 @@ export function QuizScreen({ questions, maxAttempts, feedback, voiceEnabled, onE
   const isComparison = question.kind === 'comparison'
   const isThreeColumn = isComparison || question.kind === 'tree-group'
   const isTwoOptions = round.optionIds.length === 2
+  // Vláčky jsou dlouhé a nízké: pod sebou, aby měly stejné měřítko jako koleje. Telefon na šířku
+  // má na čtyři řádky málo výšky, tam jsou ve dvou sloupcích (měřítko pak sedí jen přibližně).
+  const isTrain = question.kind === 'train'
   // Logické úlohy mají velké zadání (tabulka, řada); malé možnosti v jedné řadě se pod něj vejdou.
   const isCompactRow =
     question.kind === 'latin-grid' || question.kind === 'sequence' || question.kind === 'shadow' || question.kind === 'circle-quarter'
@@ -428,7 +465,7 @@ export function QuizScreen({ questions, maxAttempts, feedback, voiceEnabled, onE
             />
           </div>
           <ul
-            className={`grid w-full gap-3 ${isCompactRow ? 'grid-cols-4' : isThreeColumn ? 'grid-cols-3' : isTwoOptions ? 'grid-cols-2' : 'grid-cols-2 landscape-short:grid-cols-4'}`}
+            className={`grid w-full gap-3 ${isTrain ? 'grid-cols-1 landscape-short:grid-cols-2' : isCompactRow ? 'grid-cols-4' : isThreeColumn ? 'grid-cols-3' : isTwoOptions ? 'grid-cols-2' : 'grid-cols-2 landscape-short:grid-cols-4'}`}
             aria-label={messages.quiz.options}
           >
             {round.optionIds.map((optionId, optionIndex) => {
@@ -444,7 +481,7 @@ export function QuizScreen({ questions, maxAttempts, feedback, voiceEnabled, onE
                     animate={isWrong ? { x: [0, -10, 10, -6, 6, 0] } : showsAnswer ? { scale: [1, 1.08, 1] } : {}}
                     transition={{ duration: 0.45 }}
                     className={`relative flex w-full flex-col items-center justify-center gap-1 rounded-3xl p-2 transition-colors ${
-                      isComparison ? 'aspect-[4/3]' : isCompactRow ? 'aspect-square' : question.kind === 'tree-name' ? 'aspect-[2/1]' : question.kind === 'tree-fruit' ? 'aspect-[3/2] landscape-short:aspect-[4/5]' : 'aspect-square landscape-short:aspect-[4/5]'
+                      isComparison ? 'aspect-[4/3]' : isTrain ? 'aspect-[6/1] landscape-short:aspect-[4/1]' : isCompactRow ? 'aspect-square' : question.kind === 'tree-name' ? 'aspect-[2/1]' : question.kind === 'tree-fruit' ? 'aspect-[3/2] landscape-short:aspect-[4/5]' : 'aspect-square landscape-short:aspect-[4/5]'
                     } ${
                       // Stín karty je box-shadow stejně jako ring – zvýrazněná karta proto stín nemá, jinak by ring zmizel.
                       showsAnswer

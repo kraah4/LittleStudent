@@ -11,7 +11,7 @@ export interface ArithmeticProblem {
   readonly right: number
   readonly answer: number
   /** Jak příklad ukázat; bez hodnoty jako rovnici „3 + 2 = ?“. */
-  readonly presentation?: NumberHousePresentation
+  readonly presentation?: NumberHousePresentation | PicturePresentation
 }
 
 /**
@@ -24,6 +24,31 @@ export interface NumberHousePresentation {
   readonly kind: 'house'
   /** Na které straně patra stojí známé číslo; na druhé je okénko pro odpověď. */
   readonly knownSide: 'left' | 'right'
+}
+
+/**
+ * Úloha s obrázky místo zapsaného příkladu. Čísla v ArithmeticProblem zůstávají, aby platilo
+ * stejné vyhodnocení, pokusy i statistiky:
+ * - count: left = počet hledaných obrázků (right 0); items jsou všechny obrázky v zamíchaném pořadí,
+ *   u smíchaných i s jinými druhy,
+ * - groups: dvě skupinky, left + right = answer,
+ * - hidden: left = celkem, right = kolik je vidět, answer = kolik je schované pod hrnkem,
+ * - tally: left = počet čárek (right 0).
+ */
+export type PicturePresentation =
+  | { readonly kind: 'count'; readonly objectId: string; readonly items: readonly string[] }
+  | { readonly kind: 'groups'; readonly objectId: string }
+  | { readonly kind: 'hidden'; readonly objectId: string }
+  | { readonly kind: 'tally' }
+
+export type PictureMode = 'count' | 'count-mixed' | 'groups' | 'hidden' | 'tally'
+
+/** Počítání obrázků a čárek: rozsah se týká výsledku (u schovaných a skupinek celku). */
+export interface PictureGeneratorRules {
+  readonly kind: 'pictures'
+  readonly mode: PictureMode
+  readonly minNumber: number
+  readonly maxNumber: number
 }
 
 /** Rozklad čísel v domečku: celek se rozloží na dvě nenulové části. */
@@ -62,6 +87,10 @@ export type IllustrationId =
   | 'back'
   | 'radish'
   | 'kohlrabi'
+  | 'bat-wings'
+  | 'dog-fangs'
+  | 'cat-claws'
+  | 'fish-fins'
 
 /** Jak se slovíčko zobrazí: emoji, barevná skvrna, vlastní ilustrace, nebo číslo s tečkami. */
 export type Picture =
@@ -90,7 +119,7 @@ export interface ArithmeticTopic {
   readonly title: LocalizedText
   readonly emoji: string
   readonly problemCount: number
-  readonly rules: ArithmeticGeneratorRules | DecompositionGeneratorRules
+  readonly rules: ArithmeticGeneratorRules | DecompositionGeneratorRules | PictureGeneratorRules
   readonly comingSoon?: boolean
 }
 
@@ -176,6 +205,13 @@ export interface ShadowQuizRules {
 }
 
 /** „Doplň kruh“ – chybí jedna čtvrtka; musí sedět obrázkem i natočením. */
+/** Vláčky z vagonků: které dva vagonky dají dohromady délku kolejí (rozklad čísla). */
+export interface TrainQuizRules {
+  readonly kind: 'train'
+  readonly minLength: number
+  readonly maxLength: number
+}
+
 export interface CircleQuarterQuizRules {
   readonly kind: 'circle-quarter'
 }
@@ -212,6 +248,7 @@ export type QuizRules =
   | LatinGridQuizRules
   | ShadowQuizRules
   | CircleQuarterQuizRules
+  | TrainQuizRules
   | TreePartsQuizRules
   | TreeGroupsQuizRules
   | TreeFruitQuizRules

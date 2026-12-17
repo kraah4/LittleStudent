@@ -143,6 +143,13 @@ function updateProfile(data: StoredAppData, profileId: string, update: (profile:
   return { ...data, profiles: data.profiles.map((profile) => (profile.id === profileId ? update(profile) : profile)) }
 }
 
+/** Přejmenování nebo nové zvířátko; hvězdičky, odznaky i nastavení zůstávají. */
+export function renameProfile(data: StoredAppData, profileId: string, name: string, avatar: string): StoredAppData {
+  const normalizedName = normalizeProfileName(name)
+  if (!normalizedName) return data
+  return updateProfile(data, profileId, (profile) => ({ ...profile, name: normalizedName, avatar }))
+}
+
 export function updateProfileSettings(data: StoredAppData, profileId: string, settings: ProfileSettings): StoredAppData {
   return updateProfile(data, profileId, (profile) => ({ ...profile, settings }))
 }

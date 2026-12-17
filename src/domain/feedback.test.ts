@@ -61,7 +61,7 @@ describe('describeStreak', () => {
   })
 
   it('mluvený text má číslo slovy', () => {
-    expect(describeStreak(5)?.spoken).toBe('pět v řadě!')
+    expect(describeStreak(5)?.spoken).toBe('Paráda! pětkrát za sebou správně!')
   })
 })
 
@@ -122,7 +122,7 @@ describe('anglické varianty zpětné vazby', () => {
   })
 
   it('describeStreak a describeFinalRating mají anglickou variantu', () => {
-    expect(describeStreak(5, 'en')?.spoken).toBe('five in a row!')
+    expect(describeStreak(5, 'en')?.spoken).toBe('Brilliant! five in a row!')
     expect(describeFinalRating(3, 'en').text).toContain('star')
   })
 })

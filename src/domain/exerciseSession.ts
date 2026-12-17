@@ -70,6 +70,16 @@ export function isWaitingForAnswer(state: ExerciseState): boolean {
   return state.phase === 'answering' || state.phase === 'retrying'
 }
 
+/**
+ * Je napsaná odpověď hotová ke kontrole? Prvňáci zapomínali potvrzovat fajfkou, proto se kontroluje
+ * sama, jakmile má odpověď tolik číslic jako výsledek. Správnou odpověď to nikdy neodmítne,
+ * jen napoví, že výsledek je dvouciferný.
+ */
+export function isAnswerComplete(state: ExerciseState): boolean {
+  if (!isWaitingForAnswer(state) || state.typedAnswer === '') return false
+  return state.typedAnswer.length >= String(getCurrentProblem(state).answer).length
+}
+
 /** Kolik pokusů na aktuální příklad ještě zbývá (pro hlášku „Poslední pokus“). */
 export function getRemainingAttempts(state: ExerciseState): number {
   return Math.max(0, MAX_ATTEMPTS_PER_PROBLEM - state.givenAnswersForCurrent.length)

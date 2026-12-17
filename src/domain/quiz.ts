@@ -1,4 +1,5 @@
 import type { ChoiceRound } from './choiceSession'
+import { generateTrainQuestions, type TrainQuestionData } from './trains'
 import { CZECH_LETTERS, findConfusableLetters } from './letters'
 import {
   generateCircleQuarterQuestions,
@@ -66,6 +67,7 @@ export type QuizQuestion =
   | { readonly kind: 'latin-grid'; readonly grid: LatinGridQuestionData; readonly optionIds: readonly string[]; readonly correctOptionId: string }
   | { readonly kind: 'sequence'; readonly sequence: SequenceQuestionData; readonly optionIds: readonly string[]; readonly correctOptionId: string }
   | { readonly kind: 'shadow'; readonly shadow: ShadowQuestionData; readonly optionIds: readonly string[]; readonly correctOptionId: string }
+  | { readonly kind: 'train'; readonly train: TrainQuestionData; readonly optionIds: readonly string[]; readonly correctOptionId: string }
   | {
       readonly kind: 'circle-quarter'
       readonly circle: CircleQuarterQuestionData
@@ -335,6 +337,13 @@ export function generateQuizQuestions(rules: QuizRules, questionCount: number, r
         circle,
         optionIds: circle.options.map(quarterPieceId),
         correctOptionId: quarterPieceId({ designId: circle.designId, quarter: circle.missingQuarter }),
+      }))
+    case 'train':
+      return generateTrainQuestions(rules, questionCount, random).map((train) => ({
+        kind: 'train',
+        train,
+        optionIds: train.options,
+        correctOptionId: train.correct,
       }))
     case 'tree-parts':
       return generateTreePartQuestions(questionCount, random)

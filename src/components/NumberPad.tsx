@@ -60,6 +60,8 @@ export function NumberPad({ onDigit, onErase, onSubmit, disabled, canSubmit }: N
         <span aria-hidden="true">⌫</span>
       </button>
       {renderDigitKey(0)}
+      {/* Odpověď se kontroluje sama, jakmile má tolik číslic jako výsledek. Fajfka zůstává pro kratší
+          (špatnou) odpověď, např. 9 u příkladu 19 − 7 = 12 – jinak by dítě na mobilu nemělo jak pokračovat. */}
       <button
         type="button"
         className={`${KEY_BASE_CLASS} bg-mint text-4xl text-white`}

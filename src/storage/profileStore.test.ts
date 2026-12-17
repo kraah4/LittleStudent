@@ -4,6 +4,7 @@ import {
   EMPTY_PROFILE_STATS,
   MAX_PROFILE_NAME_LENGTH,
   addProfile,
+  renameProfile,
   bestStarsForTopic,
   buildProgressKey,
   createDefaultSettings,
@@ -355,5 +356,23 @@ describe('buildProgressKey a bestStarsForTopic', () => {
     let { data, profile } = addProfile(EMPTY, 'Anna', '🐻')
     data = recordTopicResult(data, profile.id, 'add-sub-5', 0)
     expect(bestStarsForTopic(data.profiles[0] as ChildProfile, 'add-sub-5')).toBe(0)
+  })
+})
+
+describe('renameProfile', () => {
+  it('změní jméno a zvířátko, hvězdičky a nastavení zůstanou', () => {
+    const { data, profile } = addProfile(EMPTY, 'Ema', '🦊')
+    const withStars = recordTopicResult(data, profile.id, 'add-sub-5', 3)
+    const renamed = renameProfile(withStars, profile.id, '  Emička  ', '🐼')
+    const [updated] = renamed.profiles
+    expect(updated?.name).toBe('Emička')
+    expect(updated?.avatar).toBe('🐼')
+    expect(updated?.progressByTopic).toEqual(withStars.profiles[0]?.progressByTopic)
+    expect(updated?.settings).toEqual(profile.settings)
+  })
+
+  it('prázdné jméno profil nezmění', () => {
+    const { data, profile } = addProfile(EMPTY, 'Ema', '🦊')
+    expect(renameProfile(data, profile.id, '   ', '🐼')).toBe(data)
   })
 })

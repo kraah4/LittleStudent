@@ -67,6 +67,14 @@ export function describeWrongChoice(isLastAttempt: boolean, language: AppLanguag
 }
 
 export function describeRevealedAnswer(problem: ArithmeticProblem, language: AppLanguage = 'cs'): FeedbackMessage {
+  // U počítání obrázků a čárek by „čtyři plus nula“ dítě mátlo – stačí správný počet.
+  const presentationKind = problem.presentation?.kind
+  if (presentationKind === 'count' || presentationKind === 'tally' || presentationKind === 'hidden') {
+    const answer = describeNumber(problem.answer, language)
+    return language === 'en'
+      ? { text: `The answer is ${problem.answer}. Never mind, you'll get it next time! 🍀`, spoken: `The answer is ${answer}. Never mind, you'll get it next time!` }
+      : { text: `Správně je ${problem.answer}. Nevadí, příště to dáš! 🍀`, spoken: `Správně je ${answer}. Nevadí, příště to dáš!` }
+  }
   if (language === 'en') {
     return {
       text: `The answer is ${problem.answer}. Never mind, you'll get it next time! 🍀`,
@@ -85,11 +93,13 @@ export function describeRevealedWord(englishWord: string, language: AppLanguage)
     : { text: `Tohle je „${englishWord}“. Nevadí! 🍀`, spoken: 'Nevadí, příště to dáš!' }
 }
 
+// „Pět v řadě“ hned za výsledkem děti braly jako výsledek „pět“. „Paráda!“ hlášku oddělí od příkladu
+// a „pětkrát“ se s číslem výsledku neplete.
 export function describeStreak(streakLength: number, language: AppLanguage = 'cs'): FeedbackMessage | undefined {
   if (streakLength <= 0 || streakLength % 5 !== 0) return undefined
   return language === 'en'
-    ? { text: `${streakLength} in a row! 🔥`, spoken: `${describeNumber(streakLength, 'en')} in a row!` }
-    : { text: `${streakLength} v řadě! 🔥`, spoken: `${describeNumber(streakLength, 'cs')} v řadě!` }
+    ? { text: `Brilliant! ${streakLength} in a row! 🔥`, spoken: `Brilliant! ${describeNumber(streakLength, 'en')} in a row!` }
+    : { text: `Paráda! ${streakLength}× za sebou! 🔥`, spoken: `Paráda! ${describeNumber(streakLength, 'cs')}krát za sebou správně!` }
 }
 
 export function describeFinalRating(stars: StarRating, language: AppLanguage = 'cs'): FeedbackMessage {

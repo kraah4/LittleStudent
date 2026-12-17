@@ -1,6 +1,24 @@
 import type { IllustrationId } from '../domain/types'
 
 /**
+ * Obrázky částí těla (křídla, tesáky, drápy, ploutve): celé zvíře je tlumené a barevně svítí jen
+ * učená část. Dítě jinak pojmenuje zvíře (žralok, netopýr) místo části, kterou se má naučit.
+ */
+const MUTED = '#CBC5DC'
+const MUTED_DARK = '#A9A2C2'
+const OUTLINE = '#2D2A4A'
+const GLOW = { filter: 'drop-shadow(0 0 1.6px #FFC83D) drop-shadow(0 0 1.6px #FFC83D)' } as const
+
+const BAT_WING_PATH = 'M26 27 Q15 13 3 17 Q9 23 6 32 Q11 29 14 36 Q19 32 22 40 L26 40 Z'
+
+const CAT_CLAWS = [
+  { x: 31, d: -1 },
+  { x: 38, d: -1 },
+  { x: 46, d: 1 },
+  { x: 53, d: 1 },
+] as const
+
+/**
  * Vlastní obrázky pro slovíčka, která v emoji chybí (stůl, guma, penál…).
  * Jednoduché ploché SVG ve stylu aplikace – vypadají stejně na všech zařízeních.
  */
@@ -103,6 +121,94 @@ const ILLUSTRATIONS: Record<IllustrationId, () => React.JSX.Element> = {
           )}
         </g>
       ))}
+    </svg>
+  ),
+  'bat-wings': () => (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      {/* Křídla jsou největší tvar obrázku; tělo je malé a šedé, aby se dítě dívalo na křídla. */}
+      <g style={GLOW} fill="#7C5CFF" stroke="#4E2FC0" strokeWidth="1.2" strokeLinejoin="round">
+        <path d={BAT_WING_PATH} />
+        <g transform="translate(64 0) scale(-1 1)">
+          <path d={BAT_WING_PATH} />
+        </g>
+      </g>
+      {/* Jedno vejčité tělíčko s ušima místo hlavy na trupu: rozdělené tvary děti četly jako panáčka. */}
+      <path d="M25 27 L23 15 L31 23 Z M39 27 L41 15 L33 23 Z" fill={MUTED_DARK} />
+      <ellipse cx="32" cy="34" rx="9.5" ry="11.5" fill={MUTED} />
+      <ellipse cx="32" cy="39" rx="5" ry="5" fill="#DDD8EA" />
+      <circle cx="28.5" cy="30" r="2.3" fill={OUTLINE} />
+      <circle cx="35.5" cy="30" r="2.3" fill={OUTLINE} />
+      <circle cx="29.2" cy="29.3" r="0.8" fill="#FFFFFF" />
+      <circle cx="36.2" cy="29.3" r="0.8" fill="#FFFFFF" />
+      <path d="M29.5 34 Q32 36 34.5 34" stroke={OUTLINE} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      <path d="M29 45 V48 M35 45 V48" stroke={MUTED_DARK} strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  ),
+  'dog-fangs': () => (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      {/* Tlama je velká a zvíře přátelské, ať tesáky působí jako zuby, ne jako hrozba. */}
+      <ellipse cx="11" cy="26" rx="7" ry="13" fill={MUTED_DARK} transform="rotate(12 11 26)" />
+      <ellipse cx="53" cy="26" rx="7" ry="13" fill={MUTED_DARK} transform="rotate(-12 53 26)" />
+      <ellipse cx="32" cy="30" rx="20" ry="19" fill={MUTED} />
+      <circle cx="24" cy="21" r="3" fill={OUTLINE} />
+      <circle cx="40" cy="21" r="3" fill={OUTLINE} />
+      <circle cx="25" cy="20" r="1" fill="#FFFFFF" />
+      <circle cx="41" cy="20" r="1" fill="#FFFFFF" />
+      <path d="M17 34 Q32 40 47 34 Q47 57 32 58 Q17 57 17 34 Z" fill="#8E85A8" />
+      <ellipse cx="32" cy="54" rx="7" ry="3.5" fill="#D9A5BC" />
+      <ellipse cx="32" cy="29" rx="5" ry="3.5" fill={OUTLINE} />
+      <g style={GLOW} fill="#FFFFFF" stroke={OUTLINE} strokeWidth="1.8" strokeLinejoin="round">
+        <path d="M20 36 L30 38 L25 51 Z" />
+        <path d="M34 38 L44 36 L39 51 Z" />
+      </g>
+    </svg>
+  ),
+  'cat-claws': () => (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      {/* Kočičí hlava v rohu říká „kočka“, ale hlavní je tlapka. Drápy jsou zahnuté do háčků:
+          rovné špičky vedle sebe děti četly jako korunu. */}
+      <path d="M38 64 L36 40 H54 L56 64 Z" fill={MUTED_DARK} />
+      <path d="M40 52 H52 M40 58 H53" stroke={MUTED} strokeWidth="2.5" strokeLinecap="round" />
+      <ellipse cx="42" cy="33" rx="15" ry="12" fill={MUTED} />
+      {CAT_CLAWS.map((c) => (
+        <circle key={c.x} cx={c.x} cy="23" r="5.5" fill={MUTED} />
+      ))}
+      <path d="M36 37 Q42 31 48 37 Q48 42 42 42 Q36 42 36 37 Z" fill="#D9A5BC" />
+      <g style={GLOW} fill="#FFF6DD" stroke={OUTLINE} strokeWidth="1.4" strokeLinejoin="round">
+        {CAT_CLAWS.map((c) => (
+          <path
+            key={c.x}
+            d={`M${c.x - 2.5 * c.d} 20 Q${c.x - c.d} 7 ${c.x + 6 * c.d} 9 Q${c.x + 1.5 * c.d} 12 ${c.x + 2.5 * c.d} 20 Z`}
+          />
+        ))}
+      </g>
+      <path d="M5 41 L7 29 L14 36 Z M27 41 L25 29 L18 36 Z" fill={MUTED_DARK} />
+      <circle cx="16" cy="46" r="12" fill={MUTED_DARK} />
+      <circle cx="12" cy="44" r="1.8" fill={OUTLINE} />
+      <circle cx="20" cy="44" r="1.8" fill={OUTLINE} />
+      {/* Světlejší čenich s nosem a tlamičkou „w“: bez nich hlava působila jako maska. */}
+      <ellipse cx="16" cy="50.5" rx="6" ry="4" fill="#DDD8EA" />
+      <path d="M13.6 47.6 H18.4 L16 50.2 Z" fill="#E58BB0" stroke={OUTLINE} strokeWidth="0.6" strokeLinejoin="round" />
+      <path d="M16 50.2 V51.6 M16 51.6 Q14.4 53.6 12.8 52.2 M16 51.6 Q17.6 53.6 19.2 52.2" stroke={OUTLINE} strokeWidth="1" fill="none" strokeLinecap="round" />
+      <path d="M2 47 H10 M2 51 L10 49 M30 47 H22 M30 51 L22 49" stroke={OUTLINE} strokeWidth="0.8" strokeLinecap="round" />
+    </svg>
+  ),
+  'fish-fins': () => (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      {/* Kulatá zlatá rybka s velkým okem: nesmí připomínat žraloka, ploutve jsou jediná barevná část. */}
+      <g style={GLOW} fill="#FF8A1F" stroke="#C45A00" strokeWidth="1.2" strokeLinejoin="round">
+        <path d="M46 34 L61 18 Q56 34 61 50 Z" />
+        <path d="M17 21 Q28 4 41 22 Z" />
+        <path d="M22 48 Q29 60 39 47 Z" />
+      </g>
+      <ellipse cx="30" cy="35" rx="19" ry="16" fill={MUTED} />
+      <path d="M32 24 Q38 28 32 34 M38 30 Q44 35 38 40 M28 38 Q34 42 28 47" stroke={MUTED_DARK} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      <circle cx="20" cy="30" r="6" fill="#FFFFFF" stroke={OUTLINE} strokeWidth="1.2" />
+      <circle cx="19" cy="30" r="3" fill={OUTLINE} />
+      <path d="M12 38 Q15 41 18 38" stroke={OUTLINE} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      <g style={GLOW} fill="#FF8A1F" stroke="#C45A00" strokeWidth="1.2" strokeLinejoin="round">
+        <path d="M30 37 Q40 38 42 46 Q32 48 28 41 Z" />
+      </g>
     </svg>
   ),
 }

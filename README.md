@@ -4,15 +4,15 @@ Malý školák je vzdělávací aplikace pro děti na začátku základní škol
 
 ## Co si děti procvičí
 
-- **Matematika.** Sčítání a odčítání do 5, 10 a 20, porovnávání množství a čísel, rozklad čísel i desítky a jednotky. S počítáním pomáhají jablíčka a desítkové rámečky.
+- **Matematika.** Počítání obrázků a čárek, sčítání s obrázky, hádanka „Co je pod hrnkem?“ a skládání vláčků z vagonků. Dále sčítání a odčítání do 5, 10 a 20, porovnávání množství a čísel, rozklad čísel i desítky a jednotky. Výsledek se zkontroluje sám, jakmile má správný počet číslic. Kratší odpověď dítě potvrdí fajfkou. S počítáním pomáhají jablíčka a desítkové rámečky.
 - **Logika.** Pokračování obrázkových řad, hledání stínů, doplňování tabulek a skládání obrázků.
 - **Čtení a psaní.** Rozpoznávání velkých a malých písmen v tiskací i psací podobě.
 - **Angličtina.** Tematický obrázkový slovníček s předčítáním, hra **Poslouchej a ukaž** a pexeso. Aplikace dává přednost britské výslovnosti, pokud ji zařízení nabízí.
 - **Prvouka.** Části rostlin a stromů, poznávání stromů a keřů z fotografií a pravidla bezpečného chování chodců.
 
-Každé dítě si může bez registrace vytvořit vlastní profil se zvířecím avatarem. Za cvičení získává hvězdičky a odznaky, v přehledu vidí svůj pokrok a může si znovu procvičit chyby. Aplikaci lze přepnout mezi češtinou a angličtinou. Zvuky, animace i předčítání se dají nastavit pro každý profil zvlášť.
+Každé dítě si může bez registrace vytvořit vlastní profil se zvířecím avatarem. Jméno i zvířátko jde později změnit a profil smazat (**Upravit profily** na úvodní obrazovce). Za cvičení získává hvězdičky a odznaky, v přehledu vidí svůj pokrok a může si znovu procvičit chyby. Aplikaci lze přepnout mezi češtinou a angličtinou. Zvuky, animace i předčítání se dají nastavit pro každý profil zvlášť.
 
-Produkční verzi lze přidat na plochu, pokud to prohlížeč podporuje. Po prvním načtení fungují cvičení i bez internetu. Dostupnost předčítání závisí na hlasech zařízení.
+Produkční verzi lze přidat na plochu, pokud to prohlížeč podporuje. Po prvním načtení fungují cvičení i bez internetu. Novou verzi z webu si aplikace stáhne sama: hledá ji při otevření, při návratu do aplikace a každou hodinu. Nasadí ji, až je dítě v nabídce, nikdy uprostřed cvičení. Dostupnost předčítání závisí na hlasech zařízení.
 
 ## Jak aplikaci spustit
 

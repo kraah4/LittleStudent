@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { MotionConfig } from 'motion/react'
 import { findNewlyEarnedBadges, type BadgeDefinition } from '../domain/badges'
 import { DEFAULT_CHOICE_RULES, generateChoiceRounds, type ChoiceRound } from '../domain/choiceSession'
@@ -10,6 +10,8 @@ import { requirePedestrianQuestion } from '../domain/pedestrian'
 import { TREE_GROUP_NAMES, TREE_PART_NAMES, requireTreeSpecies } from '../domain/trees'
 import { PLANT_PART_NAMES, requireFood } from '../domain/plants'
 import { generateExerciseProblems } from '../domain/problemGenerator'
+import { parseTrainOption } from '../domain/trains'
+import { generatePictureProblems, isPicturePresentation, requireCountingObject } from '../domain/pictureCounting'
 import { generateQuizQuestions, getQuizAttempts, type QuizQuestion } from '../domain/quiz'
 import { formatComparisonSide } from '../domain/quizFeedback'
 import { SUBJECTS, findSubjectById, findTopicById } from '../domain/topics'
@@ -44,9 +46,11 @@ import {
   createDefaultSettings,
   recordCompletedExercise,
   removeProfile,
+  renameProfile,
   updateProfileSettings,
   type CompletedExercise,
 } from '../storage/profileStore'
+import { applyAppUpdate, isAppUpdateReady, subscribeToAppUpdate } from '../services/appUpdate'
 import { useAppData } from './useAppData'
 import { useFeedbackEffects } from './useFeedbackEffects'
 import { useScreenNavigation } from './useScreenNavigation'
@@ -106,7 +110,10 @@ function startArithmeticExercise(topic: ArithmeticTopic): AppScreen {
   return {
     kind: 'exercise',
     topicId: topic.id,
-    problems: generateExerciseProblems(topic.rules, topic.problemCount),
+    problems:
+      topic.rules.kind === 'pictures'
+        ? generatePictureProblems(topic.rules, topic.problemCount)
+        : generateExerciseProblems(topic.rules, topic.problemCount),
     isPractice: false,
     runId: nextRunId++,
   }
@@ -149,6 +156,10 @@ function describeQuizMistake(question: QuizQuestion, language: AppLanguage): Exc
       return <LogicPictureView picture={question.sequence.correct} className="inline-grid size-8 text-2xl" />
     case 'shadow':
       return <EmojiShadow emoji={question.shadow.emoji} isShadow={false} className="text-2xl" />
+    case 'train': {
+      const [first, second] = parseTrainOption(question.correctOptionId)
+      return `🚃 ${first} + ${second} = ${question.train.targetLength}`
+    }
     case 'circle-quarter':
       return (
         <QuarterPieceView piece={{ designId: question.circle.designId, quarter: question.circle.missingQuarter }} className="inline-block size-8" />
@@ -174,6 +185,20 @@ function describeQuizMistake(question: QuizQuestion, language: AppLanguage): Exc
 }
 
 function describeProblemMistake(problem: ArithmeticProblem): string {
+  // Obrázkové úlohy: v přehledu chyb stojí obrázek a správný počet, ne „4 + 0 = 4“.
+  const picture = problem.presentation
+  if (isPicturePresentation(picture)) {
+    switch (picture.kind) {
+      case 'count':
+        return `${requireCountingObject(picture.objectId).emoji} ${problem.answer}×`
+      case 'tally':
+        return `${'|'.repeat(problem.answer)} = ${problem.answer}`
+      case 'hidden':
+        return `${picture.objectId} ${problem.left} = ${problem.right} + ${problem.answer}`
+      case 'groups':
+        break
+    }
+  }
   // Domeček: left = celek, right = známá část, answer = chybějící část.
   if (problem.presentation?.kind === 'house') {
     const [first, second] = problem.presentation.knownSide === 'left' ? [problem.right, problem.answer] : [problem.answer, problem.right]
@@ -218,6 +243,14 @@ export function App() {
   const feedback = useFeedbackEffects(settings, language)
   // Bez profilu (např. po jeho smazání) nemá smysl ukazovat nic jiného než výběr profilu.
   const screen: AppScreen = activeProfile ? navigation.currentScreen : { kind: 'profiles' }
+
+  // Nová verze z GitHub Pages se nasadí jen v nabídce. Znovunačtení stránky uprostřed cvičení
+  // by dítěti smazalo rozpracovanou sadu; výsledky dokončených sad jsou už uložené.
+  const isAppUpdateWaiting = useSyncExternalStore(subscribeToAppUpdate, isAppUpdateReady)
+  const isInMenu = (screen.kind === 'profiles' || screen.kind === 'subjects' || screen.kind === 'topics') && !isSettingsOpen
+  useEffect(() => {
+    if (isAppUpdateWaiting && isInMenu) applyAppUpdate()
+  }, [isAppUpdateWaiting, isInMenu])
 
   // Atribut lang řídí výslovnost čteček obrazovky i dělení slov.
   useEffect(() => {
@@ -275,6 +308,7 @@ export function App() {
           }}
           onCreateProfile={(name, avatar) => updateAppData((current) => addProfile(current, name, avatar).data)}
           onDeleteProfile={(profileId) => updateAppData((current) => removeProfile(current, profileId))}
+          onRenameProfile={(profileId, name, avatar) => updateAppData((current) => renameProfile(current, profileId, name, avatar))}
           onToggleLanguage={() => changeLanguage(language === 'cs' ? 'en' : 'cs')}
         />
       )

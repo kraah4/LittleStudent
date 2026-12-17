@@ -5,6 +5,8 @@ import { IconButton } from '../components/IconButton'
 import { Mascot } from '../components/Mascot'
 import { NumberHouse } from '../components/NumberHouse'
 import { NumberPad } from '../components/NumberPad'
+import { PictureProblem } from '../components/PictureProblem'
+import { isPicturePresentation } from '../domain/pictureCounting'
 import { ProgressDots } from '../components/ProgressDots'
 import { ScreenLayout } from '../components/ScreenLayout'
 import { TenFrameHint } from '../components/TenFrameHint'
@@ -16,6 +18,7 @@ import {
   exerciseReducer,
   getCurrentProblem,
   getRemainingAttempts,
+  isAnswerComplete,
   isWaitingForAnswer,
   summarizeExercise,
   type ExerciseSummary,
@@ -38,6 +41,8 @@ interface ExerciseScreenProps {
 
 const AUTO_ADVANCE_DELAY_MS = 1100
 const AUTO_ADVANCE_AFTER_STREAK_DELAY_MS = 1900
+// Pauza před kontrolou: dítě stihne vidět, co napsalo, a přeťuknutou číslici ještě opravit.
+const AUTO_SUBMIT_DELAY_MS = 1200
 
 export function ExerciseScreen({ problems, feedback, onExit, onFinished }: ExerciseScreenProps) {
   const [state, dispatch] = useReducer(exerciseReducer, problems, createExerciseState)
@@ -112,6 +117,13 @@ export function ExerciseScreen({ problems, feedback, onExit, onFinished }: Exerc
   }, [feedback])
   const continueToNext = useCallback(() => dispatch({ type: 'continueToNextProblem' }), [])
 
+  const answerComplete = isAnswerComplete(state)
+  useEffect(() => {
+    if (!answerComplete) return
+    const timer = window.setTimeout(submitAnswer, AUTO_SUBMIT_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [answerComplete, state.typedAnswer, submitAnswer])
+
   // Fyzická klávesnice na počítači: číslice, Backspace, Enter.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
@@ -137,6 +149,7 @@ export function ExerciseScreen({ problems, feedback, onExit, onFinished }: Exerc
   }[state.phase]
 
   const house = problem.presentation?.kind === 'house' ? problem.presentation : undefined
+  const picture = isPicturePresentation(problem.presentation) ? problem.presentation : undefined
   // U domečku nápověda skládá celek ze dvou částí (3 + 4 = 7) – tak ho děti čtou, ne jako odčítání.
   const hintProblem: ArithmeticProblem = house
     ? house.knownSide === 'left'
@@ -195,13 +208,20 @@ export function ExerciseScreen({ problems, feedback, onExit, onFinished }: Exerc
           <AnimatePresence mode="wait">
             <motion.div
               key={state.currentIndex}
-              className={`flex items-center justify-center gap-[0.25em] ${problemFontClass} leading-none font-extrabold tabular-nums`}
+              className={picture ? 'flex justify-center' : `flex items-center justify-center gap-[0.25em] ${problemFontClass} leading-none font-extrabold tabular-nums`}
               initial={{ opacity: 0, y: 30, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -30, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 300, damping: 24 }}
             >
-              {house ? (
+              {picture ? (
+                <PictureProblem
+                  problem={problem}
+                  presentation={picture}
+                  isSolved={state.phase === 'correct' || state.phase === 'revealed'}
+                  answerSlot={answerBox}
+                />
+              ) : house ? (
                 <NumberHouse total={problem.left} knownPart={problem.right} knownSide={house.knownSide} answerSlot={answerBox} />
               ) : (
                 <>
@@ -235,7 +255,9 @@ export function ExerciseScreen({ problems, feedback, onExit, onFinished }: Exerc
             </motion.p>
           )}
 
+          {/* Obrázkové úlohy nápovědu nepotřebují: předměty se po odhalení samy očíslují. */}
           {state.phase === 'revealed' &&
+            !picture &&
             (usesTenFrames ? <TenFrameHint problem={hintProblem} /> : <CountingHint problem={hintProblem} />)}
         </section>
 
